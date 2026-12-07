@@ -79,4 +79,5 @@ async def omnii(bot, m):
     await bot.send_audio(chat_id=m.chat.id, audio=mp3_filename)
     await msg.delete()
 
-Bot.run()
+if __name__ == "__main__":
+    Bot.run()
