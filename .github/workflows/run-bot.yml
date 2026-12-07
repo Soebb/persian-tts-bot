@@ -1,0 +1,48 @@
+name: Run Persian TTS Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: 'How many minutes should the bot stay running? (Max 300)'
+        required: true
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start Persian TTS Bot
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          MINS: ${{ inputs.duration_minutes }}
+        run: |
+          if [ "$MINS" -lt 1 ] || [ "$MINS" -gt 300 ]; then
+            echo "duration_minutes must be between 1 and 300."
+            exit 1
+          fi
+
+          timeout --signal=INT "${MINS}m" python3 -u bot.py
